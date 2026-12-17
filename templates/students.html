@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Students — Student Management System{% endblock %}
+{% block page_title %}Student Directory{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-header card-header-wrap">
+        <div>
+            <h2>All Registered Students</h2>
+            <p class="card-subtitle">
+                Showing <strong>{{ students|length }}</strong>
+                {% if students|length == 1 %}student{% else %}students{% endif %}
+                {% if search_query or department_filter %}(filtered){% endif %}
+            </p>
+        </div>
+
+        <form action="{{ url_for('view_students') }}" method="GET" class="filter-bar">
+            <div class="search-box">
+                <input
+                    type="text"
+                    name="q"
+                    id="studentSearchInput"
+                    value="{{ search_query }}"
+                    placeholder="Search by name or Student ID..."
+                    aria-label="Search students by name or ID"
+                >
+            </div>
+
+            <select name="department" id="departmentFilter" aria-label="Filter by department">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                    <option value="{{ dept }}" {% if department_filter == dept %}selected{% endif %}>
+                        {{ dept }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            {% if search_query or department_filter %}
+                <a href="{{ url_for('view_students') }}" class="btn btn-outline btn-sm">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if students %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Gender</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Address</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td><span class="id-chip">{{ student.student_id }}</span></td>
+                    <td class="font-semibold">{{ student.full_name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>{{ student.phone }}</td>
+                    <td>
+                        <span class="badge badge-{{ student.gender|lower }}">{{ student.gender }}</span>
+                    </td>
+                    <td>{{ student.department }}</td>
+                    <td>{{ student.year_of_study }}</td>
+                    <td class="address-cell" title="{{ student.address }}">{{ student.address }}</td>
+                    <td class="text-right">
+                        <div class="action-group">
+                            <a href="{{ url_for('edit_student', record_id=student.id) }}" class="btn btn-outline btn-xs">
+                                Edit
+                            </a>
+                            <button
+                                type="button"
+                                class="btn btn-danger btn-xs js-delete-trigger"
+                                data-delete-url="{{ url_for('delete_student', record_id=student.id) }}"
+                                data-student-name="{{ student.full_name }}"
+                                data-student-id="{{ student.student_id }}"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        {% if search_query or department_filter %}
+            <p>No students match your search or department filter.</p>
+            <a href="{{ url_for('view_students') }}" class="btn btn-outline">Clear Filters</a>
+        {% else %}
+            <p>No student records found in the database.</p>
+            <a href="{{ url_for('add_student') }}" class="btn btn-primary">Add New Student</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-backdrop" id="deleteModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="deleteModalTitle">Confirm Deletion</h3>
+            <button type="button" class="modal-close" id="cancelDeleteIcon" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>
+                Are you sure you want to permanently delete
+                <strong id="deleteStudentName"></strong>
+                (<span id="deleteStudentId" class="id-chip"></span>)?
+            </p>
+            <p class="modal-warning">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="cancelDeleteBtn">Cancel</button>
+            <form id="deleteConfirmForm" method="POST" action="">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger">Yes, Delete Student</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Student Management System{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<section class="stats-grid" aria-label="Student Statistics">
+    <article class="stat-card">
+        <div class="stat-icon stat-icon-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+        </div>
+        <div class="stat-meta">
+            <span class="stat-label">Total Students</span>
+            <strong class="stat-value">{{ stats.total_students }}</strong>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon stat-icon-sky">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="10" cy="14" r="5"/>
+                <path d="M19 5l-5.4 5.4"/>
+                <path d="M15 5h4v4"/>
+            </svg>
+        </div>
+        <div class="stat-meta">
+            <span class="stat-label">Male Students</span>
+            <strong class="stat-value">{{ stats.male_students }}</strong>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon stat-icon-indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="9" r="5"/>
+                <path d="M12 14v7"/>
+                <path d="M9 18h6"/>
+            </svg>
+        </div>
+        <div class="stat-meta">
+            <span class="stat-label">Female Students</span>
+            <strong class="stat-value">{{ stats.female_students }}</strong>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon stat-icon-teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 21h18"/>
+                <path d="M5 21V7l7-4 7 4v14"/>
+                <path d="M9 21v-4h6v4"/>
+            </svg>
+        </div>
+        <div class="stat-meta">
+            <span class="stat-label">Active Departments</span>
+            <strong class="stat-value">{{ stats.departments_count }}</strong>
+        </div>
+    </article>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2>Recent Student Registrations</h2>
+            <p class="card-subtitle">Latest 5 students enrolled in the system</p>
+        </div>
+        <a href="{{ url_for('view_students') }}" class="btn btn-outline btn-sm">View All Students</a>
+    </div>
+
+    {% if stats.recent_students %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Gender</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th class="text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in stats.recent_students %}
+                <tr>
+                    <td><span class="id-chip">{{ student.student_id }}</span></td>
+                    <td class="font-semibold">{{ student.full_name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>
+                        <span class="badge badge-{{ student.gender|lower }}">{{ student.gender }}</span>
+                    </td>
+                    <td>{{ student.department }}</td>
+                    <td>{{ student.year_of_study }}</td>
+                    <td class="text-right">
+                        <a href="{{ url_for('edit_student', record_id=student.id) }}" class="btn btn-outline btn-xs">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No students have been registered yet.</p>
+        <a href="{{ url_for('add_student') }}" class="btn btn-primary">Register First Student</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
